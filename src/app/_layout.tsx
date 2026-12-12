@@ -1,18 +1,35 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { BookmarksProvider } from '@/toolbox/bookmarks';
+import { useToolboxTheme } from '@/toolbox/theme';
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  const colors = useToolboxTheme();
+  const base = colors.dark ? DarkTheme : DefaultTheme;
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider
+      value={{
+        ...base,
+        colors: {
+          ...base.colors,
+          background: colors.background,
+          card: colors.background,
+          border: colors.line,
+          primary: colors.accent,
+          text: colors.ink,
+        },
+      }}>
+      <StatusBar style={colors.dark ? 'light' : 'dark'} />
+      <BookmarksProvider>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="tool/[id]"
+            options={{ title: 'Tool', headerBackButtonDisplayMode: 'minimal' }}
+          />
+        </Stack>
+      </BookmarksProvider>
     </ThemeProvider>
   );
 }
